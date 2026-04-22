@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Android Policy Scanner — Instant Play Store Compliance Audit</title>
+  <meta
+    name="description"
+    content="Android Policy Scanner is a fast Python CLI that scans APKs and generates a polished compliance report in under 10 seconds."
+  />
+  <style>
+    :root {
+      --bg: #1a1a2e;
+      --bg-soft: #22223f;
+      --text: #f6f7fb;
+      --muted: #b8bbca;
+      --card: #ffffff;
+      --ink: #13151f;
+      --line: #2f3352;
+      --accent: #2a9d8f;
+      --critical: #e63946;
+      --high: #f4a261;
+      --medium: #e9c46a;
+      --low: #2a9d8f;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      --max: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top, #252548 0%, var(--bg) 48%, #151525 100%);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+      background: rgba(26, 26, 46, 0.78);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      gap: 16px;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+
+    .links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .links a:hover {
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082a25;
+      box-shadow: 0 8px 20px rgba(42, 157, 143, 0.34);
+    }
+
+    .btn-primary:hover {
+      background: #32b5a4;
+    }
+
+    .btn-ghost {
+      border-color: rgba(255, 255, 255, 0.22);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .menu-btn {
+      display: none;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+    }
+
+    .menu-btn span,
+    .menu-btn span::before,
+    .menu-btn span::after {
+      display: block;
+      position: relative;
+      width: 21px;
+      height: 2px;
+      margin: 0 auto;
+      background: var(--text);
+      border-radius: 999px;
+      content: "";
+      transition: 0.2s ease;
+    }
+
+    .menu-btn span::before {
+      top: -6px;
+      position: absolute;
+    }
+
+    .menu-btn span::after {
+      top: 6px;
+      position: absolute;
+    }
+
+    main section {
+      padding: 78px 0;
+    }
+
+    .hero {
+      padding-top: 64px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.82rem;
+      color: #c6eadf;
+      background: rgba(42, 157, 143, 0.16);
+      border: 1px solid rgba(42, 157, 143, 0.35);
+      border-radius: 999px;
+      padding: 6px 10px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 3.8vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      max-width: 15ch;
+    }
+
+    .lead {
+      margin-top: 18px;
+      color: var(--muted);
+      max-width: 56ch;
+      font-size: 1.05rem;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .terminal {
+      border: 1px solid #3a3d5d;
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: #0f1119;
+    }
+
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #191d2b;
+      border-bottom: 1px solid #2a3046;
+      padding: 10px 12px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot.red { background: #ff5f57; }
+    .dot.yellow { background: #febc2e; }
+    .dot.green { background: #28c840; }
+
+    .terminal-body {
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      color: #d9e0ff;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .ok {
+      color: #8df3ca;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.55rem, 2.4vw, 2.2rem);
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      margin: 0 0 22px;
+      color: var(--muted);
+      max-width: 76ch;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .feature {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.02);
+      padding: 17px;
+    }
+
+    .feature .icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #091713;
+      background: #8ce1d7;
+    }
+
+    .feature h3 {
+      margin: 0 0 7px;
+      font-size: 1.02rem;
+    }
+
+    .feature p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .sample-box {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #101226;
+      box-shadow: var(--shadow);
+      margin-top: 18px;
+    }
+
+    .browser-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #1d2038;
+      border-bottom: 1px solid #2f3356;
+      color: #ced3ef;
+      font-size: 0.85rem;
+    }
+
+    .mock-report {
+      background: #f5f7ff;
+      color: var(--ink);
+      padding: 18px;
+    }
+
+    .mock-report h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .report-card {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #e7e9f3;
+      box-shadow: 0 6px 18px rgba(15, 20, 35, 0.1);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-block;
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 3px 9px;
+      margin-bottom: 8px;
+    }
+
+    .pill.critical { background: var(--critical); }
+    .pill.high { background: var(--high); color: #3d2509; }
+
+    .evidence {
+      margin-top: 8px;
+      border-radius: 8px;
+      background: #f1f3f8;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      color: #29304a;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .price-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 22px;
+      position: relative;
+    }
+
+    .badge {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      background: rgba(42, 157, 143, 0.18);
+      border: 1px solid rgba(42, 157, 143, 0.4);
+      color: #c9efe7;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .price {
+      font-size: 2rem;
+      line-height: 1;
+      margin: 6px 0 10px;
+      letter-spacing: -0.03em;
+    }
+
+    .price small {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-left: 6px;
+      letter-spacing: normal;
+    }
+
+    ul {
+      margin: 0 0 18px;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    li + li {
+      margin-top: 6px;
+    }
+
+    .about-copy {
+      max-width: 75ch;
+      color: #d9dcf0;
+      font-size: 1.02rem;
+    }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 28px 0 44px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px 24px;
+      align-items: center;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .feature-grid,
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .links {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 72px;
+        background: #1b1d32;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 14px 20px 18px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        display: none;
+      }
+
+      .links.open {
+        display: flex;
+      }
+
+      .hero {
+        padding-top: 42px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">Android Policy Scanner</div>
+      <button class="menu-btn" aria-label="Toggle navigation" id="menuBtn"><span></span></button>
+      <nav class="links" id="menu">
+        <a href="#features">Features</a>
+        <a href="#sample">Sample Report</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#about">About</a>
+        <a
+          class="btn btn-primary"
+          href="https://clancy15.gumroad.com/l/eouhi"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Get the Tool — $49</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Offline Python CLI • Under 10 Seconds</span>
+          <h1>Know Your APK's Risks Before Google Does</h1>
+          <p class="lead">
+            Android Policy Scanner checks your APK for Play Store rejection signals and outputs a polished compliance report built for developers, founders, and client handoff.
+          </p>
+          <div class="cta-row">
+            <a
+              class="btn btn-primary"
+              href="https://clancy15.gumroad.com/l/eouhi"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Buy for $49</a>
+            <a class="btn btn-ghost" href="sample_report.html">Download Sample Report</a>
+          </div>
+        </div>
+        <div class="terminal" aria-label="Terminal output mockup">
+          <div class="terminal-head">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="terminal-body">$ android-policy-scanner scan myapp.apk
+Scanning... done in 4.2s
+<span class="ok">✓ Report generated: myapp_report.html</span>
+3 critical findings · 2 high · 4 medium</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>What It Catches</h2>
+        <p class="section-sub">
+          Focused checks for the policy and packaging issues that cause avoidable rejection cycles.
+        </p>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="icon">SDK</div>
+            <h3>Target SDK Lag</h3>
+            <p>Flags outdated targetSdkVersion that triggers automatic Play Store rejection.</p>
+          </article>
+          <article class="feature">
+            <div class="icon">PERM</div>
+            <h3>Dangerous Permissions</h3>
+            <p>Lists every dangerous permission declared and flags high-risk combinations that signal policy violations.</p>
+          </article>
+          <article class="feature">
+            <div class="icon">ABI</div>
+            <h3>Missing 64-bit Support</h3>
+            <p>Detects native libraries missing arm64 support, required for all apps since 2019.</p>
+          </article>
+          <article class="feature">
+            <div class="icon">FGS</div>
+            <h3>Foreground Service Misconfiguration</h3>
+            <p>Catches missing service type declarations enforced since Android 14.</p>
+          </article>
+          <article class="feature">
+            <div class="icon">DBG</div>
+            <h3>Debuggable Release Build</h3>
+            <p>Finds the single flag that causes instant automated rejection.</p>
+          </article>
+          <article class="feature">
+            <div class="icon">BOOT</div>
+            <h3>Boot Persistence Patterns</h3>
+            <p>Flags BOOT_COMPLETED + foreground service combinations that trigger manual review.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="sample">
+      <div class="wrap">
+        <h2>See What You Get</h2>
+        <p class="section-sub">
+          The report is designed to hand directly to a client or developer without explanation. Every finding includes the exact manifest evidence, plain-English explanation, numbered remediation steps, and a one-sentence business impact statement.
+        </p>
+        <a class="btn btn-primary" href="sample_report.html">Download Sample Report</a>
+        <div class="sample-box" aria-label="Sample report preview">
+          <div class="browser-head">
+            <div>● ● ●</div>
+            <div>myapp_report.html</div>
+            <div>Android Policy Scanner</div>
+          </div>
+          <div class="mock-report">
+            <h4>Findings</h4>
+            <article class="report-card">
+              <span class="pill critical">SDK_001</span>
+              <strong>Target SDK Lag</strong>
+              <p style="margin:8px 0 0;color:#2d3550;">Confidence: high</p>
+              <div class="evidence">android:targetSdkVersion=34</div>
+              <p style="margin:10px 0 0;color:#3c4666;">The target SDK version is below current Play requirements and can block app updates.</p>
+            </article>
+            <article class="report-card">
+              <span class="pill high">NATIVE_001</span>
+              <strong>Missing 64-bit ABI</strong>
+              <p style="margin:8px 0 0;color:#2d3550;">Confidence: high</p>
+              <div class="evidence">Found 32-bit native ABI without arm64-v8a equivalent</div>
+              <p style="margin:10px 0 0;color:#3c4666;">32-bit-only native packaging violates Play's 64-bit distribution requirement.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="wrap">
+        <h2>Pricing</h2>
+        <div class="pricing-grid">
+          <article class="price-card">
+            <h3 style="margin:0;">The Tool</h3>
+            <div class="price">$49 <small>one-time</small></div>
+            <ul>
+              <li>Unlimited scans, no subscription</li>
+              <li>Offline, no data leaves your machine</li>
+              <li>HTML + Markdown report output</li>
+              <li>All 10 policy checks included</li>
+              <li>Free updates for 12 months</li>
+            </ul>
+            <a
+              class="btn btn-primary"
+              href="https://clancy15.gumroad.com/l/eouhi"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Buy for $49</a>
+          </article>
+          <article class="price-card">
+            <span class="badge">Done For You</span>
+            <h3 style="margin:0;">Full Audit Service</h3>
+            <div class="price">$299 <small>per app</small></div>
+            <ul>
+              <li>You send the APK</li>
+              <li>We run the scan and manually review findings</li>
+              <li>Annotated report delivered within 48 hours</li>
+              <li>Includes remediation call (30 min)</li>
+            </ul>
+            <a class="btn btn-ghost" href="mailto:downeastclancy@gmail.com">Request an Audit</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <h2>Who Built This</h2>
+        <p class="about-copy">
+          I built Android Policy Scanner after watching too many apps get rejected for issues that were fixable and detectable before submission. Play Store compliance is opaque, official guidance is scattered, and most teams only learn what is wrong after a rejection email.
+        </p>
+        <p class="about-copy">
+          This is not a SaaS. There is no account, no subscription, and no data collection. You run it locally against your APK and get a report. That's it.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <strong style="color:#f2f4ff;">Android Policy Scanner</strong><br />
+        Fast offline Play Store compliance auditing.
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/downeasternman" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://clancy15.gumroad.com/l/eouhi" target="_blank" rel="noopener noreferrer">Buy ($49)</a>
+        <a href="mailto:downeastclancy@gmail.com">Contact</a>
+      </div>
+    </div>
+    <div class="wrap" style="margin-top:14px;">Not affiliated with Google or the Play Store.</div>
+  </footer>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("menuBtn");
+      const menu = document.getElementById("menu");
+      if (!menuBtn || !menu) return;
+
+      menuBtn.addEventListener("click", function () {
+        menu.classList.toggle("open");
+      });
+
+      menu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+          menu.classList.remove("open");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

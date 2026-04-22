@@ -1,0 +1,614 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Android Policy Scanner Report</title>
+  <style>
+    :root {
+      --bg: #1a1a2e;
+      --card: #ffffff;
+      --critical: #e63946;
+      --high: #f4a261;
+      --medium: #e9c46a;
+      --low: #2a9d8f;
+      --info: #adb5bd;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #111;
+      padding: 16px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .section, .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.15);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat { border-left: 6px solid #ddd; }
+    .stat.critical { border-color: var(--critical); }
+    .stat.high { border-color: var(--high); }
+    .stat.medium { border-color: var(--medium); }
+    .stat.low { border-color: var(--low); }
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .critical { background: var(--critical); }
+    .high { background: var(--high); }
+    .medium { background: var(--medium); color: #222; }
+    .low { background: var(--low); }
+    .info { background: var(--info); color: #222; }
+    pre {
+      background: #f1f3f5;
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    p { margin: 8px 0; }
+    ol { margin: 8px 0 0 20px; }
+    .subtle { color: #555; font-size: 13px; }
+    .impact { font-style: italic; }
+    .fix-list a { text-decoration: none; color: #111; }
+    @media (max-width: 720px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="section">
+      <h1>Android Policy Scanner</h1>
+      <p><strong>File:</strong> sample_app_fdroid.apk</p>
+      <p><strong>Timestamp:</strong> 2026-04-22 16:02:39 UTC</p>
+      <p><strong>Total findings:</strong> 21</p>
+    </section>
+
+    <section class="section">
+      <h2>Risk Summary</h2>
+      <div class="stats">
+        <div class="card stat critical"><h3>Critical</h3><p>16</p></div>
+        <div class="card stat high"><h3>High</h3><p>1</p></div>
+        <div class="card stat medium"><h3>Medium</h3><p>4</p></div>
+        <div class="card stat low"><h3>Low</h3><p>0</p></div>
+      </div>
+    </section>
+
+    
+    <section class="section">
+      <h2>What to Fix First</h2>
+      <div class="fix-list">
+        
+        <p><a href="#sdk_001-0">SDK_001 - Target SDK Lag</a></p>
+        
+        <p><a href="#svc_001-5">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-6">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-7">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-8">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-9">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-10">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-11">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-12">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-13">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-14">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-15">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-16">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-17">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-18">SVC_001 - Foreground Service Missing Type</a></p>
+        
+        <p><a href="#svc_001-19">SVC_001 - Foreground Service Missing Type</a></p>
+        
+      </div>
+    </section>
+    
+
+    <section class="section">
+      <h2>Findings</h2>
+      
+        
+        <article class="card" id="sdk_001-0">
+          <p>
+            <span class="badge critical">SDK_001</span>
+          </p>
+          <h3>Target SDK Lag</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>android:targetSdkVersion=30</pre>
+          <p>The target SDK version is below the current Play requirement, which can block app updates.</p>
+          <ol>
+            
+            <li>Open build.gradle (app module).</li>
+            
+            <li>Set targetSdk = 35.</li>
+            
+            <li>Run full regression test on Android 15.</li>
+            
+            <li>Resubmit to Play Store.</li>
+            
+          </ol>
+          
+          <p class="impact">Outdated target SDKs are commonly rejected during Play policy review.</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-5">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.fdroid.fdroid.nearby.SwapService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-6">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.fdroid.fdroid.nearby.LocalRepoService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-7">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.fdroid.fdroid.nearby.TreeUriScannerIntentService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-8">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.fdroid.fdroid.nearby.SDCardScannerService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-9">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.fdroid.fdroid.net.DownloaderService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-10">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.fdroid.fdroid.installer.InstallerService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-11">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.fdroid.fdroid.DeleteCacheService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-12">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.fdroid.fdroid.net.ConnectivityMonitorService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-13">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.fdroid.fdroid.installer.InstallHistoryService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-14">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.fdroid.fdroid.installer.ObfInstallerService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-15">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=androidx.work.impl.background.systemalarm.SystemAlarmService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-16">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=androidx.work.impl.background.systemjob.SystemJobService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-17">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=androidx.room.MultiInstanceInvalidationService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-18">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.acra.sender.LegacySenderService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+        <article class="card" id="svc_001-19">
+          <p>
+            <span class="badge critical">SVC_001</span>
+          </p>
+          <h3>Foreground Service Missing Type</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>service=org.acra.sender.JobSenderService, foregroundServiceType=<missing></pre>
+          <p>Foreground services must declare a foreground service type for Play and runtime policy compliance.</p>
+          <ol>
+            
+            <li>Declare android:foregroundServiceType on each foreground service.</li>
+            
+            <li>Ensure the declared type matches runtime behavior.</li>
+            
+            <li>Re-test foreground service launch behavior on Android 14+.</li>
+            
+          </ol>
+          
+          <p class="impact">Play policy enforcement for foreground service type declarations is active since API 34 (Android 14).</p>
+          
+        </article>
+        
+      
+        
+        <article class="card" id="svc_002-20">
+          <p>
+            <span class="badge high">SVC_002</span>
+          </p>
+          <h3>Boot Start + Foreground Service</h3>
+          <p class="subtle">Confidence: medium</p>
+          <pre>BOOT_COMPLETED receiver with foreground service declaration detected</pre>
+          <p>Combining boot auto-start behavior with foreground service execution is a high-scrutiny Play policy pattern.</p>
+          <ol>
+            
+            <li>Remove automatic boot start where not essential.</li>
+            
+            <li>Require explicit user action before starting long-running foreground services.</li>
+            
+          </ol>
+          
+        </article>
+        
+      
+        
+        <article class="card" id="perm_001-1">
+          <p>
+            <span class="badge medium">PERM_001</span>
+          </p>
+          <h3>Dangerous Permission Surface</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>uses-permission: android.permission.READ_EXTERNAL_STORAGE</pre>
+          <p>This dangerous permission expands data or device access and may trigger additional Play policy review.</p>
+          <ol>
+            
+            <li>Confirm the permission is strictly required for core user value.</li>
+            
+            <li>Remove the permission if it is no longer needed.</li>
+            
+            <li>Document user-facing justification and consent flow.</li>
+            
+          </ol>
+          
+        </article>
+        
+        <article class="card" id="perm_001-2">
+          <p>
+            <span class="badge medium">PERM_001</span>
+          </p>
+          <h3>Dangerous Permission Surface</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>uses-permission: android.permission.WRITE_EXTERNAL_STORAGE</pre>
+          <p>This dangerous permission expands data or device access and may trigger additional Play policy review.</p>
+          <ol>
+            
+            <li>Confirm the permission is strictly required for core user value.</li>
+            
+            <li>Remove the permission if it is no longer needed.</li>
+            
+            <li>Document user-facing justification and consent flow.</li>
+            
+          </ol>
+          
+        </article>
+        
+        <article class="card" id="perm_001-3">
+          <p>
+            <span class="badge medium">PERM_001</span>
+          </p>
+          <h3>Dangerous Permission Surface</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>uses-permission: android.permission.CAMERA</pre>
+          <p>This dangerous permission expands data or device access and may trigger additional Play policy review.</p>
+          <ol>
+            
+            <li>Confirm the permission is strictly required for core user value.</li>
+            
+            <li>Remove the permission if it is no longer needed.</li>
+            
+            <li>Document user-facing justification and consent flow.</li>
+            
+          </ol>
+          
+        </article>
+        
+        <article class="card" id="perm_001-4">
+          <p>
+            <span class="badge medium">PERM_001</span>
+          </p>
+          <h3>Dangerous Permission Surface</h3>
+          <p class="subtle">Confidence: high</p>
+          <pre>uses-permission: android.permission.ACCESS_COARSE_LOCATION</pre>
+          <p>This dangerous permission expands data or device access and may trigger additional Play policy review.</p>
+          <ol>
+            
+            <li>Confirm the permission is strictly required for core user value.</li>
+            
+            <li>Remove the permission if it is no longer needed.</li>
+            
+            <li>Document user-facing justification and consent flow.</li>
+            
+          </ol>
+          
+        </article>
+        
+      
+        
+      
+        
+      
+    </section>
+
+    
+
+    <section class="section">
+      <p><strong>Scan duration:</strong> 0.42s</p>
+      <p><strong>Tool version:</strong> 1.0.0</p>
+      <p>This report is generated by automated static analysis and does not guarantee Play Store approval.</p>
+      
+    </section>
+  </div>
+</body>
+</html>
